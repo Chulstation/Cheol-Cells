@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: eu-bot-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api_server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+
+  - type: web
+    name: eu-bot-web
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run web_screen.py --server.address=0.0.0.0 --server.port=$PORT --server.headless=true --server.enableCORS=false
+    envVars:
+      - key: EU_BOT_API_HOSTPORT
+        fromService:
+          type: web
+          name: eu-bot-api
+          property: hostport
